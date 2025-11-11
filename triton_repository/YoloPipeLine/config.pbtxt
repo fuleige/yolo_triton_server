@@ -1,0 +1,79 @@
+name: "YoloPipeLine"
+platform: "ensemble"
+max_batch_size: 1
+
+input [
+  {
+    name: "image_url"
+    data_type: TYPE_UINT8
+    dims: [ -1 ]
+  }
+]
+output [
+  {
+    name: "detect_result"
+    data_type: TYPE_FP32
+    dims: [ 6 ]
+  }
+]
+
+ensemble_scheduling {
+  step [
+    {
+      model_name: "Downloader"
+      model_version: -1
+      input_map {
+        key: "file_url"
+        value: "image_url"
+      }
+      output_map {
+        key: "file_data"
+        value: "image_buffer"
+      }
+    },
+    {
+      model_name: "YoloPreProcess"
+      model_version: -1
+      input_map {
+        key: "image_data"
+        value: "image_buffer"
+      }
+      output_map {
+        key: "yolo_input_data"
+        value: "yolo_input_data"
+      }
+      output_map {
+        key: "image_scale"
+        value: "image_scale"
+      }
+    },
+    {
+      model_name: "YoloModel"
+      model_version: -1
+      input_map {
+        key: "images"
+        value: "yolo_input_data"
+      }
+      output_map {
+        key: "output0"
+        value: "yolo_output_data"
+      }
+    },
+    {
+      model_name: "YoloPostProcess"
+      model_version: -1
+      input_map {
+        key: "yolo_model_output"
+        value: "yolo_output_data"
+      }
+      input_map {
+        key: "image_scale"
+        value: "image_scale"
+      }
+      output_map {
+        key: "yolo_output"
+        value: "detect_result"
+      }
+    }
+  ]
+}

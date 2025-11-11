@@ -1,0 +1,38 @@
+
+# 该部分主要的功能就是
+#   1. 图片的原始字节数据解码
+#   2. 预处理 (包括 对图片大小保持纵横比缩放,归一化,转置)
+
+name: "YoloPreProcess"
+backend: "python"
+max_batch_size: 1
+
+input [
+    {
+        name: "image_data"
+        data_type: TYPE_UINT8
+        dims: [-1]
+    }
+]
+
+output [
+    {
+        name: "yolo_input_data"
+        data_type: TYPE_FP32
+        dims: [ 3, 640, 640]
+    },
+    {
+        name: "image_scale"
+        data_type: TYPE_FP32
+        dims: [1]
+    }
+]
+
+instance_group [
+    {
+        # 启动64个实例进行数据预处理
+        count: 1
+        kind: KIND_CPU 
+    }
+]
+

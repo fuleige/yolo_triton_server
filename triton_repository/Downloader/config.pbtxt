@@ -1,0 +1,28 @@
+name: "Downloader"
+backend: "python"
+max_batch_size: 1
+
+parameters [
+    {
+        key: "http_connect_pool_size"
+        value: { string_value: "128" }
+    }
+]
+
+input [
+    {
+        name: "file_url"
+        data_type: TYPE_UINT8
+        dims: [ -1 ]
+    }
+]
+
+output [
+    {
+        name: "file_data"
+        data_type: TYPE_UINT8
+        dims: [ -1 ]
+    }
+]
+
+instance_group [{ kind: KIND_CPU }]

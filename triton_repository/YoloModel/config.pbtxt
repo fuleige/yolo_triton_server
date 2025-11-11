@@ -1,0 +1,27 @@
+name: "YoloModel"
+platform: "onnxruntime_onnx"
+max_batch_size : 1
+input [
+  {
+    name: "images"
+    data_type: TYPE_FP32
+    dims: [ 3, -1, -1]
+  }
+]
+output [
+  {
+    name: "output0"
+    data_type: TYPE_FP32
+    # 注意这个需要根据类别数量设置参数
+    dims: [ 84, -1 ]
+  }
+]
+
+instance_group [
+    {
+        # 每张显卡上都启动4个实例
+        count: 4
+        kind: KIND_GPU
+        gpus: [0, 1]
+    }
+]

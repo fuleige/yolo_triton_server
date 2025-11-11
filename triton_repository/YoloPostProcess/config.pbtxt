@@ -1,0 +1,45 @@
+
+# 该部分主要的功能就是
+#   从输出结果中得到
+
+name: "YoloPostProcess"
+backend: "python"
+max_batch_size: 1
+
+# yolo后处理相关参数
+parameters [
+    {
+        key: "confidence_threshold"
+        value: { string_value: "0.25" }
+    }
+]
+
+input [
+    {
+        name: "yolo_model_output"
+        data_type: TYPE_FP32
+        dims: [-1, 8400]
+    },
+    {
+        name: "image_scale"
+        data_type: TYPE_FP32
+        dims: [1]
+    }
+]
+
+output [
+    {
+        name: "yolo_output"
+        data_type: TYPE_FP32 
+        dims: [6]
+    }
+]
+
+instance_group [
+    {
+        # 启动16个实例进行数据预处理
+        count: 1
+        kind: KIND_CPU 
+    }
+]
+
